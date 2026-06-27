@@ -374,18 +374,6 @@
                             </div>
                             <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Rosa</span>
                         </div>
-                        <div class="text-center">
-                            <div class="w-16 h-16 rounded-full mx-auto mb-2 overflow-hidden border-2 border-gray-300 relative shadow-md" style="background-color: #2A4032;">
-                                <div class="absolute inset-0 bg-black/20 flex items-center justify-center"><i class="fas fa-ban text-red-500/90 text-3xl drop-shadow-md"></i></div>
-                            </div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Verde</span>
-                        </div>
-                        <div class="text-center">
-                            <div class="w-16 h-16 rounded-full mx-auto mb-2 overflow-hidden border-2 border-gray-300 relative shadow-md" style="background-color: #C5A059;">
-                                <div class="absolute inset-0 bg-black/20 flex items-center justify-center"><i class="fas fa-ban text-red-500/90 text-3xl drop-shadow-md"></i></div>
-                            </div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Dorado</span>
-                        </div>
                     </div>
                     <p class="text-xs text-gray-400 mt-4">*En todas sus tonalidades</p>
                 </div>
@@ -462,18 +450,10 @@
 
                 <!-- Formulario -->
                 <form id="rsvp-form" onsubmit="generateTicket(event)">
-                    <div class="mb-4">
-                        <label class="block text-sm font-bold text-green mb-1">Nombre Completo (Invitado Principal) *</label>
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-green mb-1">Nombre Completo (Invitado) *</label>
                         <input type="text" id="guest-name" required class="w-full px-4 py-2 border rounded focus:outline-none focus:border-gold" placeholder="Ej. Juan Pérez">
                     </div>
-                    <div class="mb-6">
-                        <label class="block text-sm font-bold text-green mb-1">Acompañantes (Máximo 1) *</label>
-                        <select id="companions" class="w-full px-4 py-2 border rounded focus:outline-none focus:border-gold" onchange="updateCompanionFields()">
-                            <option value="0">Sin acompañante (Solo yo)</option>
-                            <option value="1">1 Acompañante (2 pases en total)</option>
-                        </select>
-                    </div>
-                    <div id="companion-fields" class="space-y-4 mb-6"></div>
                     <button type="submit" class="w-full bg-green text-white font-serif py-3 rounded hover:bg-green-800 transition uppercase tracking-widest text-lg">Generar Pase</button>
                 </form>
 
@@ -603,32 +583,16 @@
         let currentTicketData = {};
 
         function updateCompanionFields() {
-            let count = parseInt(document.getElementById('companions').value);
-            count = count > 1 ? 1 : count;
-            const container = document.getElementById('companion-fields');
-            container.innerHTML = '';
-            
-            for(let i=1; i<=count; i++) {
-                container.innerHTML += `
-                    <div class="bg-white p-3 rounded border border-gray-200 shadow-sm transition-all duration-300">
-                        <label class="block text-xs font-bold text-gray-600 mb-1">Nombre del Acompañante ${i} *</label>
-                        <input type="text" id="comp-name-${i}" required class="w-full px-3 py-2 border rounded text-sm focus:outline-none focus:border-gold" placeholder="Ej. María López">
-                    </div>
-                `;
-            }
+            return;
         }
 
         function generateTicket(event) {
             event.preventDefault();
             
             const name = document.getElementById('guest-name').value.trim();
-            let companions = parseInt(document.getElementById('companions').value);
-            companions = companions > 1 ? 1 : companions;
-            const totalPeople = 1 + companions;
-            const companionName = companions === 1 ? (document.getElementById('comp-name-1')?.value.trim() || '') : '';
+            const totalPeople = 1;
 
             if(!name) return;
-            if(companions === 1 && !companionName) return;
 
             // Código único exclusivamente numérico (10 dígitos en total para asegurar unicidad)
             const uniqueCode = Date.now().toString().slice(-6) + Math.floor(1000 + Math.random() * 9000).toString();
@@ -651,7 +615,7 @@
 
             // Actualizar UI
             document.getElementById('ticket-name').innerText = name;
-            document.getElementById('ticket-qty').innerText = `${totalPeople} Pase(s) Asignado(s)`;
+            document.getElementById('ticket-qty').innerText = `${totalPeople} Pase Asignado`;
             
             // Ocultar formulario, mostrar ticket
             document.getElementById('rsvp-form').style.display = 'none';
@@ -660,7 +624,6 @@
             // Guardar datos para WhatsApp
             currentTicketData = {
                 name: name,
-                companion: companionName,
                 total: totalPeople,
                 code: uniqueCode
             };
@@ -673,8 +636,7 @@
         function sendWhatsApp() {
             // NÚMERO DE TELÉFONO AQUÍ (Incluir código de país, ej. 52 para México)
             const phoneNovios = "5214622709391";
-            const companionText = currentTicketData.companion ? ` Mi acompañante es: ${currentTicketData.companion}.` : '';
-            const text = `¡Hola! Confirmo mi asistencia a la boda de Sharon y Alonso. Soy ${currentTicketData.name}, mi pase es para ${currentTicketData.total} persona(s).${companionText} Mi código de acceso es: ${currentTicketData.code}. ¡Nos vemos allá!`;
+            const text = `¡Hola! Confirmo mi asistencia a la boda de Sharon y Alonso. Soy ${currentTicketData.name}, mi pase es para ${currentTicketData.total} persona. Mi código de acceso es: ${currentTicketData.code}. ¡Nos vemos allá!`;
             
             const whatsappUrl = `https://wa.me/${phoneNovios}?text=${encodeURIComponent(text)}`;
             window.open(whatsappUrl, '_blank');
